@@ -39,6 +39,7 @@ export default function GameDetailPage({
   const [logPlayers, setLogPlayers] = useState("");
   const [logWinner, setLogWinner] = useState("");
   const [logRating, setLogRating] = useState("");
+  const [logScore, setLogScore] = useState("");
   const [logNotes, setLogNotes] = useState("");
   const [logSubmitting, setLogSubmitting] = useState(false);
 
@@ -47,7 +48,8 @@ export default function GameDetailPage({
   const [alertPrice, setAlertPrice] = useState("");
   const [alertEmail, setAlertEmail] = useState("");
   const [alertSubmitting, setAlertSubmitting] = useState(false);
-  const [alertSet, setAlertSet] = useState(false);
+  const [alertRemoving, setAlertRemoving] = useState(false);
+  const [activeAlert, setActiveAlert] = useState<GameDetailData["priceAlert"]>(null);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [mutationStatus, setMutationStatus] = useState<string | null>(null);
   const [pendingRemoveStatus, setPendingRemoveStatus] = useState<"owned" | "wishlist" | null>(null);
@@ -114,9 +116,12 @@ export default function GameDetailPage({
         if (res.status === 404) throw new Error("Game not found");
         throw new Error("Failed to load game");
       }
-      const d = await res.json();
+      const d = (await res.json()) as GameDetailData;
       setData(d);
       setCollectionStatus(d.collectionStatus);
+      setActiveAlert(d.priceAlert ?? null);
+      setAlertPrice(d.priceAlert ? d.priceAlert.target_price.toFixed(2) : "");
+      setAlertEmail(d.priceAlert?.email ?? "");
     } catch (e: unknown) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Failed to load game");
@@ -213,6 +218,7 @@ export default function GameDetailPage({
           players: logPlayers ? Number(logPlayers) : undefined,
           winner: logWinner || undefined,
           rating: logRating ? Number(logRating) : undefined,
+          score: logScore ? Number(logScore) : undefined,
           notes: logNotes || undefined,
         }),
       });
@@ -222,6 +228,7 @@ export default function GameDetailPage({
       setLogPlayers("");
       setLogWinner("");
       setLogRating("");
+      setLogScore("");
       setLogNotes("");
       await reloadGameAfterMutation("Play log saved.");
     } catch {
@@ -229,6 +236,12 @@ export default function GameDetailPage({
     } finally {
       setLogSubmitting(false);
     }
+  }
+
+  function openAlertForm() {
+    setAlertPrice(activeAlert ? activeAlert.target_price.toFixed(2) : "");
+    setAlertEmail(activeAlert?.email ?? "");
+    setShowAlertForm(true);
   }
 
   async function submitAlert() {
@@ -245,14 +258,27 @@ export default function GameDetailPage({
       });
       if (!res.ok) throw new Error("Failed to set alert");
       setShowAlertForm(false);
-      setAlertPrice("");
-      setAlertEmail("");
-      setAlertSet(true);
-      setTimedStatus("Deal alert saved.");
+      await reloadGameAfterMutation("Deal alert saved.");
     } catch {
       setTimedError("Failed to set price alert. Please try again.");
     } finally {
       setAlertSubmitting(false);
+    }
+  }
+
+  async function removeAlert() {
+    setAlertRemoving(true);
+    try {
+      const res = await fetch(`/api/price-alerts?gameId=${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to remove alert");
+      setShowAlertForm(false);
+      await reloadGameAfterMutation("Deal alert removed.");
+    } catch {
+      setTimedError("Failed to remove price alert. Please try again.");
+    } finally {
+      setAlertRemoving(false);
     }
   }
 
@@ -318,15 +344,17 @@ export default function GameDetailPage({
       <PriceComparison
         prices={prices}
         deals={deals}
+        activeAlert={activeAlert}
         showAlertForm={showAlertForm}
-        alertSet={alertSet}
         alertPrice={alertPrice}
         alertEmail={alertEmail}
         alertSubmitting={alertSubmitting}
+        alertRemoving={alertRemoving}
         onAlertPriceChange={setAlertPrice}
         onAlertEmailChange={setAlertEmail}
         onSubmitAlert={submitAlert}
-        onShowAlertForm={() => setShowAlertForm(true)}
+        onShowAlertForm={openAlertForm}
+        onDeleteAlert={removeAlert}
         onCancelAlert={() => setShowAlertForm(false)}
       />
 
@@ -338,6 +366,7 @@ export default function GameDetailPage({
         logPlayers={logPlayers}
         logWinner={logWinner}
         logRating={logRating}
+        logScore={logScore}
         logNotes={logNotes}
         logSubmitting={logSubmitting}
         onShowLogForm={setShowLogForm}
@@ -345,6 +374,7 @@ export default function GameDetailPage({
         onLogPlayersChange={setLogPlayers}
         onLogWinnerChange={setLogWinner}
         onLogRatingChange={setLogRating}
+        onLogScoreChange={setLogScore}
         onLogNotesChange={setLogNotes}
         onSubmitLog={submitLog}
       />

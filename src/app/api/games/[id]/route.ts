@@ -84,6 +84,24 @@ export async function GET(
 
     const similar = similarRows.map((row) => parseGame(row));
 
+    const priceAlert = db
+      .prepare(
+        `SELECT pa.id, pa.game_id, pa.target_price, pa.email, pa.created_at,
+                g.name as game_name, g.thumbnail_url
+         FROM price_alerts pa
+         JOIN games g ON pa.game_id = g.id
+         WHERE pa.user_id = ? AND pa.game_id = ? AND pa.active = 1`
+      )
+      .get(userId, Number(id)) as {
+      id: number;
+      game_id: number;
+      target_price: number;
+      email: string | null;
+      created_at: string;
+      game_name: string;
+      thumbnail_url: string;
+    } | undefined;
+
     // Average community rating from reviews
     const avgReview =
       reviews.length > 0
@@ -106,6 +124,7 @@ export async function GET(
       collectionStatus: collectionStatus?.status || null,
       avgReview,
       playLogs,
+      priceAlert: priceAlert ?? null,
     });
   } catch (e) {
     if (e instanceof Error && e.name === "RateLimitError") {
