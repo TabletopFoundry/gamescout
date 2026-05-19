@@ -87,6 +87,17 @@ export interface DealInfo {
   featured: number;
 }
 
+/** An active price alert for a specific game. */
+export interface PriceAlert {
+  id: number;
+  game_id: number;
+  target_price: number;
+  email: string | null;
+  created_at: string;
+  game_name: string;
+  thumbnail_url: string;
+}
+
 /** A user review for a game. */
 export interface Review {
   id: number;
@@ -121,6 +132,7 @@ export interface GameDetailData {
   collectionStatus: CollectionStatus;
   avgReview: number | null;
   playLogs: GamePlayLog[];
+  priceAlert: PriceAlert | null;
 }
 
 // ─── Complexity helpers (shared across components) ───────────────────────────
