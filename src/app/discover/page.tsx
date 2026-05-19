@@ -32,6 +32,10 @@ function DiscoverContent() {
   const [minPlayers, setMinPlayers] = useState(0);
   const [maxComplexity, setMaxComplexity] = useState(5);
   const [maxPlaytime, setMaxPlaytime] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedMechanic, setSelectedMechanic] = useState("");
+  const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
+  const [mechanicOptions, setMechanicOptions] = useState<string[]>([]);
 
   const [profile, setProfile] = useState<{ summary: string } | null>(null);
   const [collectionStatuses, setCollectionStatuses] = useState<
@@ -63,6 +67,32 @@ function DiscoverContent() {
     }
   }, []);
 
+  const loadBrowseFilterOptions = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const res = await fetch("/api/games?limit=100", { signal });
+      if (!res.ok) throw new Error("Failed to load filter options");
+      const data = await res.json();
+      const games: Game[] = data.games || [];
+      const categories = new Set<string>();
+      const mechanics = new Set<string>();
+
+      for (const game of games) {
+        for (const category of game.categories) {
+          categories.add(category);
+        }
+        for (const mechanic of game.mechanics) {
+          mechanics.add(mechanic);
+        }
+      }
+
+      setCategoryOptions(Array.from(categories).sort((a, b) => a.localeCompare(b)));
+      setMechanicOptions(Array.from(mechanics).sort((a, b) => a.localeCompare(b)));
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      console.error("Failed to load browse filter options");
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -86,14 +116,18 @@ function DiscoverContent() {
     const refreshTimer = setTimeout(() => {
       void refreshRecommendations();
     }, 0);
+    const filterTimer = setTimeout(() => {
+      void loadBrowseFilterOptions(signal);
+    }, 0);
     void loadColl();
 
     return () => {
       clearTimeout(refreshTimer);
+      clearTimeout(filterTimer);
       refreshControllerRef.current?.abort();
       controller.abort();
     };
-  }, [refreshRecommendations]);
+  }, [loadBrowseFilterOptions, refreshRecommendations]);
 
   const loadBrowse = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
@@ -103,6 +137,8 @@ function DiscoverContent() {
     if (minPlayers > 0) params.set("minPlayers", String(minPlayers));
     if (maxComplexity < 5) params.set("maxComplexity", String(maxComplexity));
     if (maxPlaytime > 0) params.set("maxPlaytime", String(maxPlaytime));
+    if (selectedCategory) params.set("category", selectedCategory);
+    if (selectedMechanic) params.set("mechanic", selectedMechanic);
 
     try {
       const res = await fetch(`/api/games?${params}`, { signal });
@@ -142,7 +178,14 @@ function DiscoverContent() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [maxComplexity, maxPlaytime, minPlayers, selectedMood]);
+  }, [
+    maxComplexity,
+    maxPlaytime,
+    minPlayers,
+    selectedCategory,
+    selectedMechanic,
+    selectedMood,
+  ]);
 
   const handleSearch = useCallback(async (signal?: AbortSignal) => {
     if (!searchQuery.trim()) return;
@@ -211,6 +254,61 @@ function DiscoverContent() {
     status: CollectionStatus
   ) {
     setCollectionStatuses((prev) => ({ ...prev, [gameId]: status }));
+  }
+
+  const activeBrowseFilters = [
+    selectedMood
+      ? {
+          label: `Mood: ${selectedMood}`,
+          onClear: () => setSelectedMood(null),
+        }
+      : null,
+    minPlayers > 0
+      ? {
+          label: `Players: ${minPlayers}+`,
+          onClear: () => setMinPlayers(0),
+        }
+      : null,
+    maxComplexity < 5
+      ? {
+          label: `Complexity ≤ ${maxComplexity}`,
+          onClear: () => setMaxComplexity(5),
+        }
+      : null,
+    maxPlaytime > 0
+      ? {
+          label: `Playtime ≤ ${maxPlaytime} min`,
+          onClear: () => setMaxPlaytime(0),
+        }
+      : null,
+    selectedCategory
+      ? {
+          label: `Category: ${selectedCategory}`,
+          onClear: () => setSelectedCategory(""),
+        }
+      : null,
+    selectedMechanic
+      ? {
+          label: `Mechanic: ${selectedMechanic}`,
+          onClear: () => setSelectedMechanic(""),
+        }
+      : null,
+  ].filter(
+    (
+      filter
+    ): filter is {
+      label: string;
+      onClear: () => void;
+    } => filter !== null
+  );
+
+  function clearBrowseFilters() {
+    setSelectedMood(null);
+    setMinPlayers(0);
+    setMaxComplexity(5);
+    setMaxPlaytime(0);
+    setSelectedCategory("");
+    setSelectedMechanic("");
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -304,8 +402,8 @@ function DiscoverContent() {
             </div>
           </div>
 
-          {/* Numeric Filters */}
-          <div className="flex flex-wrap gap-4">
+          {/* Structured Filters */}
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
             <label className="flex flex-col gap-1">
               <span className="text-xs text-zinc-500 uppercase tracking-wider">
                 Min Players
@@ -354,7 +452,66 @@ function DiscoverContent() {
                 <option value={180}>3 hours</option>
               </select>
             </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-xs text-zinc-500 uppercase tracking-wider">
+                Category
+              </span>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="bg-zinc-900 border border-zinc-700 text-zinc-300 rounded-lg px-3 py-1.5 text-sm"
+              >
+                <option value="">Any</option>
+                {categoryOptions.map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-xs text-zinc-500 uppercase tracking-wider">
+                Mechanic
+              </span>
+              <select
+                value={selectedMechanic}
+                onChange={(e) => setSelectedMechanic(e.target.value)}
+                className="bg-zinc-900 border border-zinc-700 text-zinc-300 rounded-lg px-3 py-1.5 text-sm"
+              >
+                <option value="">Any</option>
+                {mechanicOptions.map((mechanic) => (
+                  <option key={mechanic} value={mechanic}>{mechanic}</option>
+                ))}
+              </select>
+            </label>
           </div>
+
+          {activeBrowseFilters.length > 0 && (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs uppercase tracking-wider text-zinc-500">
+                  Active filters
+                </p>
+                <button
+                  onClick={clearBrowseFilters}
+                  className="text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeBrowseFilters.map((filter) => (
+                  <button
+                    key={filter.label}
+                    onClick={filter.onClear}
+                    className="rounded-full border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+                  >
+                    {filter.label} ✕
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -434,6 +591,8 @@ function DiscoverContent() {
             <p className="text-sm text-zinc-400 mb-4">
               {browseGames.length} games
               {selectedMood ? ` · ${selectedMood}` : ""}
+              {selectedCategory ? ` · ${selectedCategory}` : ""}
+              {selectedMechanic ? ` · ${selectedMechanic}` : ""}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {browseGames.map((game) => (
@@ -450,7 +609,11 @@ function DiscoverContent() {
           <EmptyState
             icon="🔎"
             title="No games match"
-            description="Try adjusting your filters to find more games."
+            description={
+              activeBrowseFilters.length > 0
+                ? "Try clearing one or more filters to widen the catalog."
+                : "Try adjusting your filters to find more games."
+            }
           />
         )
       ) : /* search */ searchLoading ? (
