@@ -11,6 +11,7 @@ interface PlayLogSectionProps {
   logPlayers: string;
   logWinner: string;
   logRating: string;
+  logScore: string;
   logNotes: string;
   logSubmitting: boolean;
   onShowLogForm: (show: boolean) => void;
@@ -18,6 +19,7 @@ interface PlayLogSectionProps {
   onLogPlayersChange: (value: string) => void;
   onLogWinnerChange: (value: string) => void;
   onLogRatingChange: (value: string) => void;
+  onLogScoreChange: (value: string) => void;
   onLogNotesChange: (value: string) => void;
   onSubmitLog: () => void;
 }
@@ -30,6 +32,7 @@ export function PlayLogSection({
   logPlayers,
   logWinner,
   logRating,
+  logScore,
   logNotes,
   logSubmitting,
   onShowLogForm,
@@ -37,6 +40,7 @@ export function PlayLogSection({
   onLogPlayersChange,
   onLogWinnerChange,
   onLogRatingChange,
+  onLogScoreChange,
   onLogNotesChange,
   onSubmitLog,
 }: PlayLogSectionProps) {
@@ -217,6 +221,23 @@ export function PlayLogSection({
                   placeholder="e.g. 8"
                   min={1}
                   max={10}
+                  step={1}
+                  inputMode="numeric"
+                  className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block" htmlFor="play-log-score">
+                <span className="text-xs text-zinc-500 uppercase tracking-wider mb-1 block">
+                  Score
+                </span>
+                <input
+                  id="play-log-score"
+                  type="number"
+                  value={logScore}
+                  onChange={(e) => onLogScoreChange(e.target.value)}
+                  placeholder="e.g. 72"
+                  min={0}
+                  max={9999}
                   step={1}
                   inputMode="numeric"
                   className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-3 py-2 text-sm"
