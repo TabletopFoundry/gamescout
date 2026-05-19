@@ -6,6 +6,7 @@ import type { RatingValue } from "@/types";
 import { GameRatingStep } from "./_components/GameRatingStep";
 import { PreferenceStep } from "./_components/PreferenceStep";
 import { QuizSummary } from "./_components/QuizSummary";
+import { SavedQuizEntryCard } from "./_components/SavedQuizEntryCard";
 
 const QUIZ_GAMES = [
   {
@@ -142,6 +143,13 @@ interface PersistedQuizState {
   quizState: QuizState;
 }
 
+interface SavedQuizAnswer {
+  game_id: number | null;
+  rating: RatingValue | null;
+  preference_key: string | null;
+  preference_value: string | null;
+}
+
 const LEGACY_PLAYER_COUNT_MAP: Record<string, string> = {
   "1": "1-1",
   "2": "2-2",
@@ -214,6 +222,47 @@ function getOptionLabel(options: QuizOption[], value: string): string {
   return options.find((option) => option.value === value)?.label ?? value;
 }
 
+function buildQuizStateFromAnswers(answers: SavedQuizAnswer[]): QuizState | null {
+  const nextState: QuizState = {
+    gameRatings: {},
+    playerCount: "",
+    duration: "",
+    complexity: "",
+    themes: [],
+  };
+
+  let hasSavedData = false;
+
+  for (const answer of answers) {
+    if (answer.game_id && answer.rating) {
+      nextState.gameRatings[answer.game_id] = answer.rating;
+      hasSavedData = true;
+      continue;
+    }
+
+    if (!answer.preference_key || !answer.preference_value) continue;
+
+    if (answer.preference_key === "player_count") {
+      nextState.playerCount = answer.preference_value;
+      hasSavedData = true;
+    } else if (answer.preference_key === "duration") {
+      nextState.duration = answer.preference_value;
+      hasSavedData = true;
+    } else if (answer.preference_key === "complexity") {
+      nextState.complexity = answer.preference_value;
+      hasSavedData = true;
+    } else if (answer.preference_key === "themes") {
+      nextState.themes = answer.preference_value
+        .split(",")
+        .map((theme) => theme.trim())
+        .filter(Boolean);
+      hasSavedData = true;
+    }
+  }
+
+  return hasSavedData ? normalizeQuizState(nextState) : null;
+}
+
 export default function QuizPage() {
   const router = useRouter();
   const persisted = useMemo(() => loadPersistedState(), []);
@@ -223,12 +272,45 @@ export default function QuizPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
   const [hydrated] = useState(() => typeof window !== "undefined");
+  const [savedQuizState, setSavedQuizState] = useState<QuizState | null>(null);
+  const [checkingSavedQuiz, setCheckingSavedQuiz] = useState(persisted === null);
 
   // Persist state on changes (after hydration)
   useEffect(() => {
     if (!hydrated) return;
     persistState(step, quizState);
   }, [step, quizState, hydrated]);
+
+  useEffect(() => {
+    if (persisted) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadSavedQuiz() {
+      try {
+        const res = await fetch("/api/quiz", { signal: controller.signal });
+        if (!res.ok) throw new Error("Failed to load saved quiz");
+        const data = await res.json();
+        const nextSavedState = buildQuizStateFromAnswers(
+          (data.answers || []) as SavedQuizAnswer[]
+        );
+        setSavedQuizState(nextSavedState);
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        setSavedQuizState(null);
+      } finally {
+        if (!controller.signal.aborted) {
+          setCheckingSavedQuiz(false);
+        }
+      }
+    }
+
+    void loadSavedQuiz();
+
+    return () => controller.abort();
+  }, [persisted]);
 
   const totalSteps = QUIZ_GAMES.length + 4; // 10 games + 4 preference steps
   const progress = Math.round(((step) / totalSteps) * 100);
@@ -296,6 +378,47 @@ export default function QuizPage() {
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
         <div className="animate-pulse text-zinc-400">Loading quiz...</div>
       </div>
+    );
+  }
+
+  if (!persisted && checkingSavedQuiz) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <div className="animate-pulse text-zinc-400">
+          Loading saved taste profile...
+        </div>
+      </div>
+    );
+  }
+
+  if (!persisted && savedQuizState) {
+    return (
+      <SavedQuizEntryCard
+        quizState={savedQuizState}
+        playerCountLabel={getOptionLabel(
+          PLAYER_COUNT_OPTIONS,
+          savedQuizState.playerCount
+        )}
+        durationLabel={getOptionLabel(DURATION_OPTIONS, savedQuizState.duration)}
+        complexityLabel={getOptionLabel(
+          COMPLEXITY_OPTIONS,
+          savedQuizState.complexity
+        )}
+        onUseSaved={() => {
+          setQuizState(savedQuizState);
+          setStep(0);
+          setSavedQuizState(null);
+          setSubmitError(null);
+        }}
+        onStartFresh={() => {
+          setQuizState(DEFAULT_QUIZ_STATE);
+          setStep(0);
+          setSavedQuizState(null);
+          setSubmitError(null);
+          clearPersistedState();
+        }}
+        onSeeRecommendations={() => router.push("/discover?from=quiz")}
+      />
     );
   }
 
