@@ -170,30 +170,47 @@ export default function AlertsPage() {
       </div>
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
-            Active alerts
-          </p>
-          <p className="text-4xl font-bold text-white">{alerts.length}</p>
-        </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
-            Next step
-          </p>
-          <p className="text-lg font-semibold text-white">Update thresholds</p>
-          <p className="mt-1 text-sm text-zinc-400">
-            Keep targets realistic as retailer prices move.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
-            Tips
-          </p>
-          <p className="text-sm text-zinc-400">
-            Alerts without an email still stay active for this demo session and
-            can be managed here any time.
-          </p>
-        </div>
+        {loading ? (
+          [1, 2, 3].map((card) => (
+            <div
+              key={card}
+              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"
+              aria-hidden="true"
+            >
+              <div className="mb-3 h-3 w-24 animate-pulse rounded bg-zinc-800" />
+              <div className="h-9 w-16 animate-pulse rounded bg-zinc-800" />
+              <div className="mt-3 h-3 w-full animate-pulse rounded bg-zinc-800" />
+              <div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-zinc-800" />
+            </div>
+          ))
+        ) : (
+          <>
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
+                Active alerts
+              </p>
+              <p className="text-4xl font-bold text-white">{alerts.length}</p>
+            </div>
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
+                Next step
+              </p>
+              <p className="text-lg font-semibold text-white">Update thresholds</p>
+              <p className="mt-1 text-sm text-zinc-400">
+                Keep targets realistic as retailer prices move.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <p className="mb-1 text-xs uppercase tracking-wider text-zinc-500">
+                Tips
+              </p>
+              <p className="text-sm text-zinc-400">
+                Alerts without an email still stay active for this demo session and
+                can be managed here any time.
+              </p>
+            </div>
+          </>
+        )}
       </div>
 
       {error && (

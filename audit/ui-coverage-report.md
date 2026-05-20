@@ -87,7 +87,7 @@ No other fresh UX issues rose above the remediation threshold in this pass.
 | ID | Status | Notes |
 | --- | --- | --- |
 | R1 | Implemented | The mobile drawer now closes on route changes, releases scroll lock correctly, and exposes an explicit `aria-controls` relationship for the drawer trigger (`src/components/Navbar.tsx`). |
-| R2 | Pending | Loading-aware collection / alerts KPI treatment not yet implemented. |
+| R2 | Implemented | Collection and alerts now avoid false-zero KPI flashes by switching to loading-aware subtitle, tab-count, and summary-card states until data resolves (`src/app/collection/page.tsx`, `src/app/alerts/page.tsx`). |
 | R3 | Pending | Quiz progress correction not yet implemented. |
 | R4 | Pending | Stats accuracy correction not yet implemented. |
 | R5 | Pending | Detail-page alert removal confirmation not yet implemented. |

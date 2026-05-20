@@ -164,6 +164,8 @@ export default function CollectionPage() {
 
   const ownedCount = items.filter((i) => i.status === "owned").length;
   const wishlistCount = items.filter((i) => i.status === "wishlist").length;
+  const ownedCountLabel = loading ? "…" : String(ownedCount);
+  const wishlistCountLabel = loading ? "…" : String(wishlistCount);
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const currentIndex = COLLECTION_TABS.indexOf(tab);
@@ -194,8 +196,10 @@ export default function CollectionPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold text-white mb-1">My Collection</h1>
-          <p className="text-zinc-400 text-sm">
-            {ownedCount} owned · {wishlistCount} wishlisted
+          <p className="text-zinc-400 text-sm" aria-live="polite">
+            {loading
+              ? "Loading your shelf overview…"
+              : `${ownedCount} owned · ${wishlistCount} wishlisted`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -372,7 +376,7 @@ export default function CollectionPage() {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Owned ({ownedCount})
+            Owned ({ownedCountLabel})
           </button>
           <button
             role="tab"
@@ -387,7 +391,7 @@ export default function CollectionPage() {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Wishlist ({wishlistCount})
+            Wishlist ({wishlistCountLabel})
           </button>
         </div>
 
