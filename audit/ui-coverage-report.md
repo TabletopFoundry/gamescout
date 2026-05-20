@@ -90,4 +90,4 @@ No other fresh UX issues rose above the remediation threshold in this pass.
 | R2 | Implemented | Collection and alerts now avoid false-zero KPI flashes by switching to loading-aware subtitle, tab-count, and summary-card states until data resolves (`src/app/collection/page.tsx`, `src/app/alerts/page.tsx`). |
 | R3 | Implemented | Quiz progress now reflects the visible step count and the completion screen carries an explicit 100% state for first-run clarity (`src/app/quiz/page.tsx`, `src/app/quiz/_components/QuizSummary.tsx`). |
 | R4 | Implemented | Stats now averages every rated play and the recent-ratings chart is explicitly chronological, so the dashboard copy matches the underlying history (`src/app/stats/page.tsx`, `src/app/stats/_components/SummaryCards.tsx`, `src/app/stats/_components/StatsCharts.tsx`). |
-| R5 | Pending | Detail-page alert removal confirmation not yet implemented. |
+| R5 | Implemented | Detail-page price-alert removal now uses the same confirmation pattern as the rest of the app before deleting a saved alert (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PriceComparison.tsx`). |

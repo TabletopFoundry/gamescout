@@ -50,6 +50,7 @@ export default function GameDetailPage({
   const [alertSubmitting, setAlertSubmitting] = useState(false);
   const [alertRemoving, setAlertRemoving] = useState(false);
   const [activeAlert, setActiveAlert] = useState<GameDetailData["priceAlert"]>(null);
+  const [confirmRemoveAlert, setConfirmRemoveAlert] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [mutationStatus, setMutationStatus] = useState<string | null>(null);
   const [pendingRemoveStatus, setPendingRemoveStatus] = useState<"owned" | "wishlist" | null>(null);
@@ -354,7 +355,7 @@ export default function GameDetailPage({
         onAlertEmailChange={setAlertEmail}
         onSubmitAlert={submitAlert}
         onShowAlertForm={openAlertForm}
-        onDeleteAlert={removeAlert}
+        onRequestDeleteAlert={() => setConfirmRemoveAlert(true)}
         onCancelAlert={() => setShowAlertForm(false)}
       />
 
@@ -419,6 +420,19 @@ export default function GameDetailPage({
           setPendingRemoveStatus(null);
         }}
         onCancel={() => setPendingRemoveStatus(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmRemoveAlert}
+        title="Remove deal alert"
+        message={`Stop tracking price drops for "${game.name}"? You can always create a new alert later.`}
+        confirmLabel="Remove alert"
+        cancelLabel="Keep alert"
+        onConfirm={() => {
+          void removeAlert();
+          setConfirmRemoveAlert(false);
+        }}
+        onCancel={() => setConfirmRemoveAlert(false)}
       />
     </div>
   );
