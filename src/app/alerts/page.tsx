@@ -291,7 +291,13 @@ export default function AlertsPage() {
                 </div>
 
                 {isEditing && (
-                  <div className="mt-4 rounded-xl border border-zinc-700 bg-zinc-950/40 p-4">
+                  <form
+                    className="mt-4 rounded-xl border border-zinc-700 bg-zinc-950/40 p-4"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void saveAlert(alert.game_id);
+                    }}
+                  >
                     <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-400">
                       Update alert
                     </h2>
@@ -305,6 +311,7 @@ export default function AlertsPage() {
                           type="number"
                           min={0.01}
                           step={0.01}
+                          required
                           value={formState.targetPrice}
                           onChange={(e) =>
                             setFormState((prev) => ({
@@ -333,22 +340,21 @@ export default function AlertsPage() {
                         />
                       </label>
                       <button
-                        onClick={() => {
-                          void saveAlert(alert.game_id);
-                        }}
+                        type="submit"
                         disabled={saving}
                         className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-emerald-400 disabled:opacity-50"
                       >
                         {saving ? "Saving..." : "Save"}
                       </button>
                       <button
+                        type="button"
                         onClick={stopEditing}
                         className="rounded-lg bg-zinc-800 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
                       >
                         Cancel
                       </button>
                     </div>
-                  </div>
+                  </form>
                 )}
               </section>
             );

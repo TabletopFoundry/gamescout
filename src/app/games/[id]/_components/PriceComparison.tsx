@@ -194,33 +194,50 @@ export function PriceComparison({
               </Link>
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-zinc-700 bg-zinc-800 p-4">
+            <form
+              className="mt-4 rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void onSubmitAlert();
+              }}
+            >
               <h3 className="mb-3 text-sm font-semibold text-white">
                 {activeAlert ? "Update Deal Alert" : "Set Deal Alert"}
               </h3>
-              <div className="flex flex-wrap gap-3">
-                <input
-                  type="number"
-                  value={alertPrice}
-                  onChange={(e) => onAlertPriceChange(e.target.value)}
-                  placeholder="Target price ($)"
-                  min={0.01}
-                  step={0.01}
-                  inputMode="decimal"
-                  aria-label="Target price in dollars"
-                  className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"
-                />
-                <input
-                  type="email"
-                  value={alertEmail}
-                  onChange={(e) => onAlertEmailChange(e.target.value)}
-                  placeholder="Email (optional)"
-                  autoComplete="email"
-                  aria-label="Notification email (optional)"
-                  className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"
-                />
+              <div className="grid gap-3 md:grid-cols-[minmax(0,180px)_minmax(0,1fr)_auto_auto] md:items-end">
+                <label htmlFor="detail-alert-target-price" className="block">
+                  <span className="mb-1 block text-xs uppercase tracking-wider text-zinc-500">
+                    Target price
+                  </span>
+                  <input
+                    id="detail-alert-target-price"
+                    type="number"
+                    value={alertPrice}
+                    onChange={(e) => onAlertPriceChange(e.target.value)}
+                    placeholder="35.00"
+                    min={0.01}
+                    step={0.01}
+                    inputMode="decimal"
+                    required
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"
+                  />
+                </label>
+                <label htmlFor="detail-alert-email" className="block">
+                  <span className="mb-1 block text-xs uppercase tracking-wider text-zinc-500">
+                    Email (optional)
+                  </span>
+                  <input
+                    id="detail-alert-email"
+                    type="email"
+                    value={alertEmail}
+                    onChange={(e) => onAlertEmailChange(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"
+                  />
+                </label>
                 <button
-                  onClick={onSubmitAlert}
+                  type="submit"
                   disabled={!alertPrice || alertSubmitting}
                   className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-emerald-400 disabled:opacity-50"
                 >
@@ -231,13 +248,14 @@ export function PriceComparison({
                       : "Set alert"}
                 </button>
                 <button
+                  type="button"
                   onClick={onCancelAlert}
                   className="px-3 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
                 >
                   Cancel
                 </button>
               </div>
-            </div>
+            </form>
           )}
         </>
       ) : (
