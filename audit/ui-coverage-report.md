@@ -159,8 +159,25 @@ UI pattern: optional numeric form control inside the existing modal.
 
 ## Phase B — Implementation Status
 
-Pending implementation.
+### Implemented
+
+- **Remediation #1** — Added a dedicated alert-management route and navigation entry (`src/app/alerts/layout.tsx`, `src/app/alerts/page.tsx`, `src/components/Navbar.tsx`).
+- **Remediation #2** — Hydrated active alert state on the game-detail page and added update/remove/manage controls (`src/app/api/games/[id]/route.ts`, `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PriceComparison.tsx`, `src/types/index.ts`).
+- **Remediation #3** — Added category/mechanic browse filters, active-filter chips, and clear-all feedback on `/discover` (`src/app/discover/page.tsx`).
+- **Remediation #4** — Added a returning-user quiz entry card backed by `GET /api/quiz` (`src/app/quiz/page.tsx`, `src/app/quiz/_components/SavedQuizEntryCard.tsx`).
+- **Remediation #5** — Added score capture to the play-log modal and POST payload (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`).
+- **Validation-only fixes** — Ignored generated Docusaurus build artifacts in the root ESLint config and updated the documentation homepage to satisfy strict CSS-module typing (`eslint.config.mjs`, `website/src/pages/index.tsx`).
+
+### Deferred
+
+- None.
+
+### Validation
+
+- `npm run check` ✅
+- `npm run build` ✅
+- Runtime smoke tests ✅ (`/alerts`, `/discover`, `/games/1`, `/api/price-alerts`, `/api/quiz` via `npm run start -- --port 3210`)
 
 ## Phase C — Commit Log
 
-Pending commits.
+Recorded in the final delivery summary.
