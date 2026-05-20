@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { RatingValue } from "@/types";
 import { GameRatingStep } from "./_components/GameRatingStep";
@@ -129,6 +129,9 @@ const THEME_OPTIONS = [
 ];
 
 const STORAGE_KEY = "gamescout_quiz_state";
+const DEFAULT_PLAYER_COUNT = PLAYER_COUNT_OPTIONS[3]?.value ?? "3-4";
+const DEFAULT_DURATION = DURATION_OPTIONS[2]?.value ?? "60-120";
+const DEFAULT_COMPLEXITY = COMPLEXITY_OPTIONS[1]?.value ?? "2-3";
 
 interface QuizState {
   gameRatings: Record<number, RatingValue>;
@@ -274,12 +277,21 @@ export default function QuizPage() {
   const [hydrated] = useState(() => typeof window !== "undefined");
   const [savedQuizState, setSavedQuizState] = useState<QuizState | null>(null);
   const [checkingSavedQuiz, setCheckingSavedQuiz] = useState(persisted === null);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Persist state on changes (after hydration)
   useEffect(() => {
     if (!hydrated) return;
     persistState(step, quizState);
   }, [step, quizState, hydrated]);
+
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimerRef.current) {
+        clearTimeout(autoAdvanceTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (persisted) {
@@ -319,7 +331,23 @@ export default function QuizPage() {
   const currentGame = isGameStep ? QUIZ_GAMES[step] : null;
   const prefStep = step - QUIZ_GAMES.length; // 0=players, 1=duration, 2=complexity, 3=themes
 
+  function clearAutoAdvanceTimer() {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }
+
+  function scheduleNextStep() {
+    clearAutoAdvanceTimer();
+    autoAdvanceTimerRef.current = setTimeout(() => {
+      setStep((currentStep) => currentStep + 1);
+      autoAdvanceTimerRef.current = null;
+    }, 200);
+  }
+
   function goBack() {
+    clearAutoAdvanceTimer();
     setStep((s) => Math.max(0, s - 1));
   }
 
@@ -328,8 +356,7 @@ export default function QuizPage() {
       ...prev,
       gameRatings: { ...prev.gameRatings, [gameId]: rating },
     }));
-    // Auto-advance
-    setTimeout(() => setStep((s) => s + 1), 200);
+    scheduleNextStep();
   }
 
   function toggleTheme(theme: string) {
@@ -350,9 +377,9 @@ export default function QuizPage() {
       );
 
       const preferences = [
-        { key: "player_count", value: quizState.playerCount || "3-4" },
-        { key: "duration", value: quizState.duration || "30-90" },
-        { key: "complexity", value: quizState.complexity || "2-3" },
+        { key: "player_count", value: quizState.playerCount || DEFAULT_PLAYER_COUNT },
+        { key: "duration", value: quizState.duration || DEFAULT_DURATION },
+        { key: "complexity", value: quizState.complexity || DEFAULT_COMPLEXITY },
         { key: "themes", value: quizState.themes.join(",") },
       ];
 
@@ -405,12 +432,14 @@ export default function QuizPage() {
           savedQuizState.complexity
         )}
         onUseSaved={() => {
+          clearAutoAdvanceTimer();
           setQuizState(savedQuizState);
           setStep(0);
           setSavedQuizState(null);
           setSubmitError(null);
         }}
         onStartFresh={() => {
+          clearAutoAdvanceTimer();
           setQuizState(DEFAULT_QUIZ_STATE);
           setStep(0);
           setSavedQuizState(null);
@@ -468,7 +497,10 @@ export default function QuizPage() {
             setImgErrors((prev) => ({ ...prev, [currentGame.id]: true }))
           }
           onRate={rateGame}
-          onSkip={() => setStep((s) => s + 1)}
+          onSkip={() => {
+            clearAutoAdvanceTimer();
+            setStep((s) => s + 1);
+          }}
           onBack={goBack}
           showBack={step > 0}
         />
@@ -479,9 +511,12 @@ export default function QuizPage() {
           selectedValue={quizState.playerCount}
           onSelect={(opt) => {
             setQuizState((prev) => ({ ...prev, playerCount: opt }));
-            setTimeout(() => setStep((s) => s + 1), 200);
+            scheduleNextStep();
           }}
-          onSkip={() => setStep((s) => s + 1)}
+          onSkip={() => {
+            clearAutoAdvanceTimer();
+            setStep((s) => s + 1);
+          }}
           onBack={goBack}
           ariaLabel="Player count preference"
           columns={3}
@@ -493,9 +528,12 @@ export default function QuizPage() {
           selectedValue={quizState.duration}
           onSelect={(opt) => {
             setQuizState((prev) => ({ ...prev, duration: opt }));
-            setTimeout(() => setStep((s) => s + 1), 200);
+            scheduleNextStep();
           }}
-          onSkip={() => setStep((s) => s + 1)}
+          onSkip={() => {
+            clearAutoAdvanceTimer();
+            setStep((s) => s + 1);
+          }}
           onBack={goBack}
           ariaLabel="Session duration preference"
         />
@@ -506,9 +544,12 @@ export default function QuizPage() {
           selectedValue={quizState.complexity}
           onSelect={(opt) => {
             setQuizState((prev) => ({ ...prev, complexity: opt }));
-            setTimeout(() => setStep((s) => s + 1), 200);
+            scheduleNextStep();
           }}
-          onSkip={() => setStep((s) => s + 1)}
+          onSkip={() => {
+            clearAutoAdvanceTimer();
+            setStep((s) => s + 1);
+          }}
           onBack={goBack}
           ariaLabel="Complexity preference"
         />
@@ -518,7 +559,10 @@ export default function QuizPage() {
           options={THEME_OPTIONS}
           selectedValue={quizState.themes}
           onSelect={(theme) => toggleTheme(theme)}
-          onSkip={() => setStep((s) => s + 1)}
+          onSkip={() => {
+            clearAutoAdvanceTimer();
+            setStep((s) => s + 1);
+          }}
           onBack={goBack}
           ariaLabel="Select themes you enjoy"
           multiSelect

@@ -19,6 +19,8 @@ const RATING_SCORES: Record<RatingValue, number> = {
   havent_played: 0,
 };
 
+const DEFAULT_DURATION_PREFERENCE = "60-120";
+
 function parsePreferenceRange(value: string | undefined): [number, number] | null {
   if (!value) return null;
   const [rawMin, rawMax] = value.split("-");
@@ -161,7 +163,7 @@ export function buildTasteProfile(userId: number): TasteProfile {
     .map(([k]) => k);
 
   const preferredPlayerCount = prefs["player_count"] || "3-4";
-  const preferredDuration = prefs["duration"] || "30-90";
+  const preferredDuration = prefs["duration"] || DEFAULT_DURATION_PREFERENCE;
 
   // Build human summary
   const complexityLabel =
@@ -288,7 +290,9 @@ export function getRecommendations(
     }
 
     // Duration preference
-    const durationRange = parsePreferenceRange(profile.preferredDuration || "30-90");
+    const durationRange = parsePreferenceRange(
+      profile.preferredDuration || DEFAULT_DURATION_PREFERENCE
+    );
     if (
       durationRange &&
       game.min_playtime <= durationRange[1] &&
