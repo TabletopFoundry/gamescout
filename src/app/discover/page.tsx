@@ -155,6 +155,7 @@ function DiscoverContent() {
             if (mood.maxPlayers && g.min_players > mood.maxPlayers) return false;
             if (mood.minPlayers && g.max_players < mood.minPlayers) return false;
             if (mood.maxPlaytime && g.max_playtime > mood.maxPlaytime) return false;
+            if (mood.minPlaytime && g.max_playtime < mood.minPlaytime) return false;
             if (
               mood.categories &&
               !g.categories.some((c) =>
