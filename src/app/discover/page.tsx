@@ -36,6 +36,8 @@ function DiscoverContent() {
   const [selectedMechanic, setSelectedMechanic] = useState("");
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
   const [mechanicOptions, setMechanicOptions] = useState<string[]>([]);
+  const [filterOptionsError, setFilterOptionsError] = useState<string | null>(null);
+  const [collectionSyncError, setCollectionSyncError] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<{ summary: string } | null>(null);
   const [collectionStatuses, setCollectionStatuses] = useState<
@@ -68,6 +70,7 @@ function DiscoverContent() {
   }, []);
 
   const loadBrowseFilterOptions = useCallback(async (signal?: AbortSignal) => {
+    setFilterOptionsError(null);
     try {
       const res = await fetch("/api/games?limit=100", { signal });
       if (!res.ok) throw new Error("Failed to load filter options");
@@ -89,7 +92,28 @@ function DiscoverContent() {
       setMechanicOptions(Array.from(mechanics).sort((a, b) => a.localeCompare(b)));
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      console.error("Failed to load browse filter options");
+      setFilterOptionsError(
+        "Category and mechanic filters are temporarily unavailable. Retry to restore the full browse menu."
+      );
+    }
+  }, []);
+
+  const loadCollectionStatuses = useCallback(async (signal?: AbortSignal) => {
+    setCollectionSyncError(null);
+    try {
+      const res = await fetch("/api/collection", { signal });
+      if (!res.ok) throw new Error("Failed to load collection");
+      const data = await res.json();
+      const statuses: Record<number, "owned" | "wishlist"> = {};
+      for (const item of data.items || []) {
+        statuses[item.game.id] = item.status;
+      }
+      setCollectionStatuses(statuses);
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      setCollectionSyncError(
+        "Owned and wishlist indicators could not be synced. Retry to restore your saved shelf state."
+      );
     }
   }, []);
 
@@ -97,37 +121,24 @@ function DiscoverContent() {
     const controller = new AbortController();
     const { signal } = controller;
 
-    async function loadColl() {
-      try {
-        const res = await fetch("/api/collection", { signal });
-        if (!res.ok) throw new Error("Failed to load collection");
-        const data = await res.json();
-        const statuses: Record<number, "owned" | "wishlist"> = {};
-        for (const item of data.items || []) {
-          statuses[item.game.id] = item.status;
-        }
-        setCollectionStatuses(statuses);
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-        console.error("Failed to load collection statuses");
-      }
-    }
-
     const refreshTimer = setTimeout(() => {
       void refreshRecommendations();
     }, 0);
     const filterTimer = setTimeout(() => {
       void loadBrowseFilterOptions(signal);
     }, 0);
-    void loadColl();
+    const collectionTimer = setTimeout(() => {
+      void loadCollectionStatuses(signal);
+    }, 0);
 
     return () => {
       clearTimeout(refreshTimer);
       clearTimeout(filterTimer);
+      clearTimeout(collectionTimer);
       refreshControllerRef.current?.abort();
       controller.abort();
     };
-  }, [loadBrowseFilterOptions, refreshRecommendations]);
+  }, [loadBrowseFilterOptions, loadCollectionStatuses, refreshRecommendations]);
 
   const loadBrowse = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
@@ -347,6 +358,28 @@ function DiscoverContent() {
         )}
       </div>
 
+      {collectionSyncError && (
+        <div
+          className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between"
+          role="alert"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+              Shelf sync delayed
+            </p>
+            <p className="mt-1 text-sm text-zinc-200">{collectionSyncError}</p>
+          </div>
+          <button
+            onClick={() => {
+              void loadCollectionStatuses();
+            }}
+            className="rounded-lg bg-zinc-900 px-3 py-2 font-medium text-white transition-colors hover:bg-zinc-800"
+          >
+            Retry sync
+          </button>
+        </div>
+      )}
+
       {/* Tabs */}
       <div
         role="tablist"
@@ -377,6 +410,30 @@ function DiscoverContent() {
       {/* Browse Filters */}
       {tab === "browse" && (
         <div className="mb-6 space-y-4">
+          {filterOptionsError && (
+            <div
+              className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"
+              role="alert"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    Browse filters unavailable
+                  </p>
+                  <p className="mt-1 text-sm text-zinc-200">{filterOptionsError}</p>
+                </div>
+                <button
+                  onClick={() => {
+                    void loadBrowseFilterOptions();
+                  }}
+                  className="rounded-lg bg-zinc-900 px-3 py-2 font-medium text-white transition-colors hover:bg-zinc-800"
+                >
+                  Retry filters
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Mood Filters */}
           <div>
             <p className="text-xs text-zinc-500 uppercase tracking-wider mb-2">
