@@ -39,7 +39,7 @@ export default function DiscoverError({
         </Link>
       </div>
       {error.digest && (
-        <p className="mt-4 text-xs text-zinc-600">
+        <p className="mt-4 text-xs text-zinc-500">
           Error ID: {error.digest}
         </p>
       )}

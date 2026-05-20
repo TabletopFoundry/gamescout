@@ -18,9 +18,11 @@ export default function PrivacyPage() {
         </h2>
         <p>
           GameScout stores your taste quiz responses, collection data, play
-          logs, and reviews locally in a SQLite database. We use a session
-          cookie to identify your browser session — no personal information
-          (name, email, etc.) is required.
+          logs, reviews, and any optional price-alert email you provide locally
+          in a SQLite database. We use a session cookie to identify your browser
+          session — no personal information is required to browse the app, but
+          alert emails are stored when you add them so you can manage those
+          notifications later.
         </p>
         <h2 className="text-xl font-semibold text-white mt-8">
           Cookies

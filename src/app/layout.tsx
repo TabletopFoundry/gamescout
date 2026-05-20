@@ -44,14 +44,14 @@ export default function RootLayout({
         </a>
         <Navbar />
         <main id="main-content" className="flex-1">{children}</main>
-        <footer className="border-t border-zinc-800 py-6 text-center text-xs text-zinc-600">
+        <footer className="border-t border-zinc-800 py-6 text-center text-xs text-zinc-400">
           © {new Date().getFullYear()} GameScout · Prices shown are for
           informational purposes only. We may earn a commission on purchases. ·{" "}
-          <Link href="/privacy" className="hover:text-zinc-400">
+          <Link href="/privacy" className="transition-colors hover:text-white">
             Privacy
           </Link>{" "}
           ·{" "}
-          <Link href="/terms" className="hover:text-zinc-400">
+          <Link href="/terms" className="transition-colors hover:text-white">
             Terms
           </Link>
         </footer>

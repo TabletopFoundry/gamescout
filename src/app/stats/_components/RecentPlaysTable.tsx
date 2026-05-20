@@ -59,7 +59,7 @@ export function RecentPlaysTable({ logs }: RecentPlaysTableProps) {
                       {log.rating}/10
                     </span>
                   ) : (
-                    <span className="text-zinc-600">—</span>
+                    <span className="text-zinc-500">—</span>
                   )}
                 </td>
                 <td className="py-3 text-sky-400">
