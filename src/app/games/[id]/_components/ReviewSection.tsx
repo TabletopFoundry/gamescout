@@ -31,17 +31,27 @@ export function ReviewSection({
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-white">Reviews</h2>
         <button
+          type="button"
           onClick={onToggleForm}
           className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
         >
-          + Write a Review
+          {showReviewForm ? "Close review form" : "+ Write or update review"}
         </button>
       </div>
 
       {showReviewForm && (
-        <div className="bg-zinc-900 rounded-xl border border-zinc-800 p-4 mb-4">
+        <form
+          className="mb-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void onSubmit();
+          }}
+        >
+          <p className="mb-3 text-sm text-zinc-300">
+            Ratings are saved to this browser session. Review text is optional.
+          </p>
           <div className="mb-3">
-            <label htmlFor="review-rating" className="text-xs text-zinc-500 uppercase tracking-wider mb-1 block">
+            <label htmlFor="review-rating" className="mb-1 block text-xs uppercase tracking-wider text-zinc-500">
               Rating: {reviewRating}/10
             </label>
             <input
@@ -55,7 +65,9 @@ export function ReviewSection({
               aria-label={`Review rating: ${reviewRating} out of 10`}
             />
           </div>
-          <label htmlFor="review-body" className="sr-only">Review text</label>
+          <label htmlFor="review-body" className="mb-1 block text-xs uppercase tracking-wider text-zinc-500">
+            Review (optional)
+          </label>
           <textarea
             id="review-body"
             value={reviewBody}
@@ -63,27 +75,34 @@ export function ReviewSection({
             placeholder="Share your thoughts..."
             rows={3}
             maxLength={5000}
-            className="w-full bg-zinc-800 border border-zinc-700 text-white placeholder-zinc-500 rounded-lg px-3 py-2 text-sm resize-none mb-3"
+            aria-describedby="review-body-help review-body-count"
+            className="mb-3 w-full resize-none rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white placeholder-zinc-500"
           />
-          <p className="text-xs text-zinc-500 mb-3" aria-live="polite">
-            {reviewBody.length}/5000 characters
-          </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <p id="review-body-help" className="text-zinc-400">
+              Share what stood out, what fell flat, or who this game suits best.
+            </p>
+            <p id="review-body-count" className="text-zinc-500" aria-live="polite">
+              {reviewBody.length}/5000 characters
+            </p>
+          </div>
           <div className="flex gap-2">
             <button
-              onClick={onSubmit}
+              type="submit"
               disabled={reviewSubmitting}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold text-sm rounded-lg transition-colors"
+              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-emerald-400 disabled:opacity-50"
             >
               {reviewSubmitting ? "Saving..." : "Post Review"}
             </button>
             <button
+              type="button"
               onClick={onToggleForm}
-              className="px-3 py-2 text-zinc-400 hover:text-white text-sm transition-colors"
+              className="px-3 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
             >
               Cancel
             </button>
           </div>
-        </div>
+        </form>
       )}
 
       {reviews.length > 0 ? (
