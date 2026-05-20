@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { PlayLog } from "@/types";
@@ -45,34 +45,53 @@ export default function StatsPage() {
   const [collection, setCollection] = useState<StatsCollectionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadControllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
+  const loadStats = useCallback(async () => {
+    loadControllerRef.current?.abort();
     const controller = new AbortController();
-    const { signal } = controller;
+    loadControllerRef.current = controller;
 
-    Promise.all([
-      fetch("/api/play-logs", { signal }).then((r) => {
-        if (!r.ok) throw new Error("Failed to load play logs");
-        return r.json();
-      }),
-      fetch("/api/collection", { signal }).then((r) => {
-        if (!r.ok) throw new Error("Failed to load collection");
-        return r.json();
-      }),
-    ]).then(([playData, collData]) => {
-      if (signal.aborted) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const [playData, collData] = await Promise.all([
+        fetch("/api/play-logs", { signal: controller.signal }).then((r) => {
+          if (!r.ok) throw new Error("Failed to load play logs");
+          return r.json();
+        }),
+        fetch("/api/collection", { signal: controller.signal }).then((r) => {
+          if (!r.ok) throw new Error("Failed to load collection");
+          return r.json();
+        }),
+      ]);
+
+      if (controller.signal.aborted) return;
+
       setLogs(playData.logs || []);
       setStats(playData.stats);
       setCollection(collData.items || []);
-      setLoading(false);
-    }).catch((e) => {
+    } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Failed to load stats data");
-      setLoading(false);
-    });
-
-    return () => controller.abort();
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadStats();
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+      loadControllerRef.current?.abort();
+    };
+  }, [loadStats]);
 
   if (loading) {
     return (
@@ -97,7 +116,9 @@ export default function StatsPage() {
         <div className="bg-red-900/20 border border-red-800 rounded-xl p-6 text-center" role="alert">
           <p className="text-red-400 mb-4">{error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              void loadStats();
+            }}
             className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-lg transition-colors"
           >
             Try Again

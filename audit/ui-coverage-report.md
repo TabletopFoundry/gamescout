@@ -92,4 +92,4 @@ No other actionable UX items surfaced in this pass beyond the five remediations 
 | R2 | Implemented | Discover now surfaces retryable notices when browse filter options or saved collection indicators fail to bootstrap (`src/app/discover/page.tsx`). |
 | R3 | Implemented | The landing-page showcase now renders a real fallback message with recovery CTAs instead of collapsing to an empty section (`src/components/TopGamesShowcase.tsx`). |
 | R4 | Implemented | Review and play-log contribution panels now use semantic forms, helper copy, and keyboard-friendly submit/cancel behavior (`src/app/games/[id]/_components/ReviewSection.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`). |
-| R5 | Pending | Stats still needs in-place retry instead of a full page reload (`src/app/stats/page.tsx`). |
+| R5 | Implemented | The stats page now retries its data requests in-place instead of forcing a full browser refresh (`src/app/stats/page.tsx`). |
