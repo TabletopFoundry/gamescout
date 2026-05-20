@@ -90,10 +90,12 @@ No other new actionable items surfaced in this pass beyond the five remediations
 
 ## Implementation Status
 
+All five remediations from this pass were implemented in Phase B and validated with `npm run check` and `npm run build`.
+
 | ID | Status | Notes |
 | --- | --- | --- |
-| R1 | Pending | Planned for Phase B. |
-| R2 | Pending | Planned for Phase B. |
-| R3 | Pending | Planned for Phase B. |
-| R4 | Pending | Planned for Phase B. |
-| R5 | Pending | Planned for Phase B. |
+| R1 | Implemented | Quiz defaults now use current option values, and pending auto-advance timers are cleared before back/skip/resume transitions (`src/app/quiz/page.tsx`, `src/lib/recommendations.ts`). |
+| R2 | Implemented | Browse and mood playtime filters now honor the selected maximum duration using the game range upper bound (`src/app/discover/page.tsx`, `src/app/api/games/route.ts`). |
+| R3 | Implemented | Collection and collection-side play-log fetch failures now render visible recovery states with retry actions (`src/app/collection/page.tsx`). |
+| R4 | Implemented | Alert editors now use semantic forms, explicit labels, and keyboard-friendly submit/cancel behavior (`src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/alerts/page.tsx`). |
+| R5 | Implemented | Helper-text contrast was raised in shared shell/error states, and privacy copy now discloses optional alert-email storage (`src/app/layout.tsx`, `src/app/error.tsx`, `src/app/discover/error.tsx`, `src/app/stats/error.tsx`, `src/app/games/[id]/error.tsx`, `src/app/privacy/page.tsx`). |
