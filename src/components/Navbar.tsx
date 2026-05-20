@@ -16,11 +16,42 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileNavRef = useRef<HTMLDivElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const previousPathnameRef = useRef(pathname);
 
   const closeMobileNav = useCallback(() => {
     setMobileOpen(false);
     toggleButtonRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (previousPathnameRef.current !== pathname) {
+      previousPathnameRef.current = pathname;
+      setMobileOpen(false);
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    function handleResize() {
+      if (window.innerWidth >= 768) {
+        setMobileOpen(false);
+      }
+    }
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [mobileOpen]);
 
   // Focus trap and Escape handler for mobile nav
   useEffect(() => {
@@ -116,6 +147,7 @@ export default function Navbar() {
               className="md:hidden p-2 text-zinc-400 hover:text-white transition-colors"
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileOpen ? (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,6 +166,7 @@ export default function Navbar() {
       {/* Mobile nav - collapsible with focus trap */}
       {mobileOpen && (
         <div
+          id="mobile-navigation"
           ref={mobileNavRef}
           className="md:hidden border-t border-zinc-800 px-4 py-3 space-y-1"
           role="navigation"

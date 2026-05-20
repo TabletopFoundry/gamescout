@@ -86,7 +86,7 @@ No other fresh UX issues rose above the remediation threshold in this pass.
 
 | ID | Status | Notes |
 | --- | --- | --- |
-| R1 | Pending | Mobile navigation continuity update not yet implemented. |
+| R1 | Implemented | The mobile drawer now closes on route changes, releases scroll lock correctly, and exposes an explicit `aria-controls` relationship for the drawer trigger (`src/components/Navbar.tsx`). |
 | R2 | Pending | Loading-aware collection / alerts KPI treatment not yet implemented. |
 | R3 | Pending | Quiz progress correction not yet implemented. |
 | R4 | Pending | Stats accuracy correction not yet implemented. |
