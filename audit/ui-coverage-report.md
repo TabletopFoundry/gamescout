@@ -90,6 +90,6 @@ No other actionable UX items surfaced in this pass beyond the five remediations 
 | --- | --- | --- |
 | R1 | Implemented | Mood-based discover filtering now respects `minPlaytime`, so longer-session moods stop surfacing undersized sessions (`src/app/discover/page.tsx`). |
 | R2 | Implemented | Discover now surfaces retryable notices when browse filter options or saved collection indicators fail to bootstrap (`src/app/discover/page.tsx`). |
-| R3 | Pending | Home still needs a non-empty fallback for the top-games showcase (`src/app/page.tsx`, `src/components/TopGamesShowcase.tsx`). |
+| R3 | Implemented | The landing-page showcase now renders a real fallback message with recovery CTAs instead of collapsing to an empty section (`src/components/TopGamesShowcase.tsx`). |
 | R4 | Pending | Game-detail review and play-log composers still need semantic form treatment (`src/app/games/[id]/_components/ReviewSection.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`). |
 | R5 | Pending | Stats still needs in-place retry instead of a full page reload (`src/app/stats/page.tsx`). |

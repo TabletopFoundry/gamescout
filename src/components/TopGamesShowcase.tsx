@@ -41,6 +41,34 @@ function TopGameItem({ game }: { game: TopGame }) {
 }
 
 export default function TopGamesShowcase({ games }: { games: TopGame[] }) {
+  if (games.length === 0) {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6">
+        <h3 className="text-lg font-semibold text-white">
+          Top games are taking a breather
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm text-zinc-300">
+          We could not load the featured rankings right now. Browse the full
+          catalog or start the taste quiz while this list refreshes.
+        </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href="/discover"
+            className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-emerald-400"
+          >
+            Browse catalog
+          </Link>
+          <Link
+            href="/quiz"
+            className="inline-flex items-center justify-center rounded-lg bg-zinc-800 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-700 hover:text-white"
+          >
+            Take the quiz
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
       {games.map((game) => (
