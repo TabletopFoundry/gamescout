@@ -6,6 +6,7 @@ interface SummaryCardsProps {
   ownedCount: number;
   wishlistCount: number;
   avgRating: string | null;
+  ratingCount: number;
 }
 
 export function SummaryCards({
@@ -14,6 +15,7 @@ export function SummaryCards({
   ownedCount,
   wishlistCount,
   avgRating,
+  ratingCount,
 }: SummaryCardsProps) {
   return (
     <>
@@ -51,7 +53,9 @@ export function SummaryCards({
               Avg Play Rating
             </p>
             <p className="text-4xl font-bold text-yellow-400">{avgRating}</p>
-            <p className="text-xs text-zinc-500 mt-1">out of 10</p>
+            <p className="text-xs text-zinc-500 mt-1">
+              Based on {ratingCount} rated play{ratingCount !== 1 ? "s" : ""}
+            </p>
           </div>
         </div>
       )}

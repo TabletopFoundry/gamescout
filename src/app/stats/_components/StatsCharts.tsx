@@ -172,9 +172,12 @@ export default function StatsCharts({
       {/* Recent Ratings */}
       {ratedLogs.length > 0 && (
         <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-6">
-          <h2 className="text-lg font-bold text-white mb-4">
+          <h2 className="text-lg font-bold text-white mb-2">
             Recent Play Ratings
           </h2>
+          <p className="mb-4 text-sm text-zinc-400">
+            Last 10 rated plays, ordered oldest to newest.
+          </p>
           <div role="img" aria-label={`Line chart showing recent play ratings: ${ratedLogs.map(d => `${d.name}: ${d.rating}/10`).join(', ')}`}>
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={ratedLogs}>

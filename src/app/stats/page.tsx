@@ -166,15 +166,20 @@ export default function StatsPage() {
     .slice(0, 8)
     .map(([name, value]) => ({ name, value }));
 
-  // Recent ratings
-  const ratedLogs = logs
-    .filter((l) => l.rating !== null)
-    .slice(0, 10)
-    .map((l) => ({ name: l.game_name.slice(0, 15), rating: l.rating! }));
+  // Rating summaries
+  const allRatedLogs = logs.filter(
+    (log): log is PlayLog & { rating: number } => log.rating !== null
+  );
+  const recentRatedLogs = [...allRatedLogs.slice(0, 10)]
+    .reverse()
+    .map((log) => ({ name: log.game_name.slice(0, 15), rating: log.rating }));
 
   const avgRating =
-    ratedLogs.length > 0
-      ? (ratedLogs.reduce((s, l) => s + l.rating, 0) / ratedLogs.length).toFixed(1)
+    allRatedLogs.length > 0
+      ? (
+          allRatedLogs.reduce((sum, log) => sum + log.rating, 0) /
+          allRatedLogs.length
+        ).toFixed(1)
       : null;
 
   const hasData =
@@ -223,13 +228,14 @@ export default function StatsPage() {
         ownedCount={ownedGames.length}
         wishlistCount={wishlistGames.length}
         avgRating={avgRating}
+        ratingCount={allRatedLogs.length}
       />
 
       <StatsCharts
         monthChartData={monthChartData}
         complexityData={complexityData}
         categoryData={categoryData}
-        ratedLogs={ratedLogs}
+        ratedLogs={recentRatedLogs}
       />
 
       {/* Most Played Games */}
