@@ -325,7 +325,8 @@ export default function QuizPage() {
   }, [persisted]);
 
   const totalSteps = QUIZ_GAMES.length + 4; // 10 games + 4 preference steps
-  const progress = Math.round(((step) / totalSteps) * 100);
+  const currentStep = Math.min(step + 1, totalSteps);
+  const progress = Math.round((currentStep / totalSteps) * 100);
 
   const isGameStep = step < QUIZ_GAMES.length;
   const currentGame = isGameStep ? QUIZ_GAMES[step] : null;
@@ -472,7 +473,7 @@ export default function QuizPage() {
       {/* Progress bar */}
       <div className="mb-8">
         <div className="flex justify-between text-xs text-zinc-500 mb-2">
-          <span>Step {step + 1} of {totalSteps}</span>
+          <span>Step {currentStep} of {totalSteps}</span>
           <span>{progress}% complete</span>
         </div>
         <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -483,7 +484,7 @@ export default function QuizPage() {
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Quiz progress: step ${step + 1} of ${totalSteps}`}
+            aria-label={`Quiz progress: step ${currentStep} of ${totalSteps}`}
           />
         </div>
       </div>

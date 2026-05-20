@@ -41,6 +41,9 @@ export function QuizSummary({
   return (
     <div className="max-w-2xl mx-auto px-4 py-16">
       <div className="text-center mb-8">
+        <div className="mb-4 inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
+          100% complete
+        </div>
         <div className="text-5xl mb-4">🎉</div>
         <h1 className="text-3xl font-bold text-white mb-2">Profile Complete!</h1>
         <p className="text-zinc-400">
