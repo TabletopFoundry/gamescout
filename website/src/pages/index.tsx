@@ -49,9 +49,9 @@ function CopyableCommand({ command }: { command: string }) {
   }
 
   return (
-    <div className={styles.installBlock}>
+    <div className={styles["installBlock"]}>
       <code>$ {command}</code>
-      <button className={styles.copyBtn} onClick={copy} aria-label="Copy install command">
+      <button className={styles["copyBtn"]} onClick={copy} aria-label="Copy install command">
         {copied ? "Copied" : "Copy"}
       </button>
     </div>
@@ -65,18 +65,18 @@ export default function Home(): React.ReactElement {
       title={siteConfig.title}
       description={siteConfig.tagline}
     >
-      <header className={styles.hero}>
-        <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Open source · Next.js 16 · SQLite</span>
-          <h1 className={styles.title}>
+      <header className={styles["hero"]}>
+        <div className={styles["heroInner"]}>
+          <span className={styles["eyebrow"]}>Open source · Next.js 16 · SQLite</span>
+          <h1 className={styles["title"]}>
             Discover your next favorite <span>board game</span>.
           </h1>
-          <p className={styles.subtitle}>
+          <p className={styles["subtitle"]}>
             GameScout is a self-hosted board game discovery and collection tracker.
             Personalized recommendations, mood-based browsing, price comparison, and a
             stats dashboard — all running locally with a single command.
           </p>
-          <div className={styles.ctas}>
+          <div className={styles["ctas"]}>
             <Link className="button button--primary button--lg" to="/getting-started/quick-start">
               Get Started → 5 minutes
             </Link>
@@ -91,29 +91,29 @@ export default function Home(): React.ReactElement {
         </div>
       </header>
 
-      <section className={styles.features}>
-        <div className={styles.sectionHeader}>
+      <section className={styles["features"]}>
+        <div className={styles["sectionHeader"]}>
           <h2>Everything you need to find your next great game</h2>
           <p>
             One app, five workflows. Start from a quiz, end with a play log and a price alert.
           </p>
         </div>
-        <div className={styles.featuresGrid}>
+        <div className={styles["featuresGrid"]}>
           {features.map((f) => (
-            <div key={f.title} className={styles.featureCard}>
-              <span className={styles.featureIcon} aria-hidden>
+            <div key={f.title} className={styles["featureCard"]}>
+              <span className={styles["featureIcon"]} aria-hidden>
                 {f.icon}
               </span>
-              <h3 className={styles.featureTitle}>{f.title}</h3>
-              <p className={styles.featureBody}>{f.body}</p>
+              <h3 className={styles["featureTitle"]}>{f.title}</h3>
+              <p className={styles["featureBody"]}>{f.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className={styles.snippet}>
-        <div className={styles.snippetInner}>
-          <div className={styles.snippetCopy}>
+      <section className={styles["snippet"]}>
+        <div className={styles["snippetInner"]}>
+          <div className={styles["snippetCopy"]}>
             <h3>Recommendations you can actually inspect</h3>
             <p>
               No opaque ML model. The scoring engine is one TypeScript file you can
