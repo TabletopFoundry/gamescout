@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (maxPlaytime < 9999) {
-    conditions.push(`min_playtime <= ?`);
+    conditions.push(`max_playtime <= ?`);
     params.push(maxPlaytime);
   }
 
