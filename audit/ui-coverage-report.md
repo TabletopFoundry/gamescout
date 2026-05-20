@@ -1,183 +1,99 @@
-# UI Coverage Report
+# UX Coverage Report
 
 ## Summary
+GameScout currently covers the full core journey: landing, quiz-driven personalization, discovery, game detail exploration, collection tracking, price alerts, and stats. This audit found **five actionable UX items** in the current codebase — not a no-op pass — concentrated in quiz reliability, discovery filter accuracy, collection error recovery, price-alert input ergonomics, and trust-copy polish. No runtime UX feature-flag system was found; the only environment-driven branch in scope is `NEXT_PUBLIC_BASE_URL` in `src/app/robots.ts` and `src/app/sitemap.ts`.
 
-GameScout already covers the core journey well: landing → quiz → recommendations → detail → collection/stats. The audited UI entry points are `/`, `/discover`, `/quiz`, `/collection`, `/stats`, `/games/[id]`, `/privacy`, and `/terms`, backed by REST routes in `src/app/api/*`. No explicit feature-flag system exists; the only environment-based branching found was `NEXT_PUBLIC_BASE_URL` in `src/app/sitemap.ts` and `src/app/robots.ts`.
+## Phase 1 — Feature Inventory by Domain
 
-The highest-value UX gaps are concentrated around capabilities that exist in the backend or data model but are not fully surfaced in the UI: saved quiz recall (`/api/quiz`), category/mechanic filtering (`/api/games`), price-alert management (`/api/price-alerts`), and play-log score capture (`/api/play-logs`).
+### 1. Marketing, navigation, and wayfinding
+- Landing hero, top-games showcase, feature highlights, and primary CTAs (`src/app/page.tsx`, `src/components/TopGamesShowcase.tsx`).
+- Global navigation, mobile menu, skip link, and legal footer (`src/components/Navbar.tsx`, `src/app/layout.tsx`).
 
-## Phase 1 — Feature Inventory
+### 2. Personalization and onboarding
+- Taste profile quiz with saved local state and resume-from-session entry (`src/app/quiz/page.tsx`, `src/app/quiz/_components/QuizSummary.tsx`, `src/app/quiz/_components/SavedQuizEntryCard.tsx`).
+- Quiz persistence and restore API (`src/app/api/quiz/route.ts`).
 
-### Domain: Entry, Navigation, and Trust
-1. Landing page hero, primary CTAs, and value proposition (`src/app/page.tsx`).
-2. Top-rated games showcase on the homepage (`src/components/TopGamesShowcase.tsx`).
-3. Global desktop/mobile navigation and quiz CTA (`src/components/Navbar.tsx`).
-4. Footer links and legal/trust content (`src/app/layout.tsx`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`).
+### 3. Discovery and recommendation browsing
+- Personalized recommendations with profile summary (`src/app/discover/page.tsx`, `src/app/api/recommendations/route.ts`).
+- Browse filters for mood, players, complexity, playtime, category, and mechanic (`src/app/discover/page.tsx`, `src/app/api/games/route.ts`, `src/lib/moods.ts`).
+- Free-text catalog search and game cards (`src/app/discover/page.tsx`, `src/components/GameCard.tsx`).
 
-### Domain: Personalization and Recommendations
-5. Ten-game taste-profile rating flow (`src/app/quiz/page.tsx`, `src/app/quiz/_components/GameRatingStep.tsx`).
-6. Preference questions for player count, duration, complexity, and themes (`src/app/quiz/page.tsx`, `src/app/quiz/_components/PreferenceStep.tsx`).
-7. Quiz completion summary and recommendation handoff (`src/app/quiz/_components/QuizSummary.tsx`).
-8. Saved quiz-answer retrieval API for returning users (`src/app/api/quiz/route.ts`).
-9. Personalized recommendation feed with profile summary (`src/app/discover/page.tsx`, `src/app/api/recommendations/route.ts`, `src/lib/recommendations.ts`).
+### 4. Game detail engagement
+- Full game detail page with hero, prices, deals, reviews, play logs, and similar games (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/*`).
+- Detail APIs for games, reviews, and play logs (`src/app/api/games/[id]/route.ts`, `src/app/api/reviews/route.ts`, `src/app/api/play-logs/route.ts`).
 
-### Domain: Discovery
-10. Mood-based browsing (`src/app/discover/page.tsx`, `src/lib/moods.ts`).
-11. Text search against the game catalog (`src/app/discover/page.tsx`, `src/app/api/games/route.ts`).
-12. Numeric browse filters for players, complexity, and playtime (`src/app/discover/page.tsx`).
-13. Category filtering supported by the API (`src/app/api/games/route.ts`).
-14. Mechanic filtering supported by the API (`src/app/api/games/route.ts`).
-15. Collection actions directly from discovery cards (`src/components/GameCard.tsx`, `src/app/api/collection/route.ts`).
+### 5. Collection, alerts, and insights
+- Owned/wishlist collection management plus recent-play peek (`src/app/collection/page.tsx`, `src/app/api/collection/route.ts`, `src/app/api/play-logs/route.ts`).
+- Dedicated alert-management surface (`src/app/alerts/page.tsx`, `src/app/api/price-alerts/route.ts`).
+- Stats dashboard with summary cards, charts, and recent plays (`src/app/stats/page.tsx`, `src/app/stats/_components/*`).
 
-### Domain: Game Detail, Commerce, and Community
-16. Game overview, metadata, and similar titles (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/GameHero.tsx`).
-17. Collection and wishlist actions from the detail page (`src/app/games/[id]/_components/GameHero.tsx`).
-18. Price comparison and active deal surfacing (`src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/api/games/[id]/route.ts`).
-19. Deal-alert creation from the detail page (`src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/api/price-alerts/route.ts`).
-20. Deal-alert review/edit/remove flows (`src/app/api/price-alerts/route.ts`).
-21. Review creation and readback (`src/app/games/[id]/_components/ReviewSection.tsx`, `src/app/api/reviews/route.ts`).
-22. Play logging with date, players, winner, rating, score, and notes (`src/app/games/[id]/_components/PlayLogSection.tsx`, `src/app/api/play-logs/route.ts`).
+### 6. Trust, legal, and operations
+- Privacy and terms pages (`src/app/privacy/page.tsx`, `src/app/terms/page.tsx`).
+- SEO/supporting routes (`src/app/robots.ts`, `src/app/sitemap.ts`).
+- Health endpoint with no in-app UI by design (`src/app/api/health/route.ts`).
 
-### Domain: Collection and Activity
-23. Owned/wishlist shelf management with sorting (`src/app/collection/page.tsx`).
-24. Move wishlist item to owned (`src/app/collection/page.tsx`).
-25. Collection-side play-log review and deletion (`src/app/collection/page.tsx`, `src/app/api/play-logs/route.ts`).
-
-### Domain: Insights and System
-26. Stats summary cards, charts, most-played list, and recent-play table (`src/app/stats/page.tsx`, `src/app/stats/_components/*`).
-27. Error, loading, and empty states across top-level routes (`src/app/loading.tsx`, `src/app/error.tsx`, `src/app/not-found.tsx`, route-level loading/error files, `src/components/EmptyState.tsx`).
-28. SEO and operational support routes (`src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/api/health/route.ts`).
-
-## Phase 2 — UI Coverage Mapping
+## Phase 2 — UI Coverage
 
 | # | Feature | Domain | UI Status | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Landing page hero and CTAs | Entry | [COVERED] | Strong first-run entry at `/` with direct links into `/quiz` and `/discover`. |
-| 2 | Top-rated showcase | Entry | [COVERED] | Server-rendered discovery teaser on the homepage. |
-| 3 | Global navigation | Entry | [COVERED] | Accessible mobile menu, but only exposes Home / Discover / Collection / Stats / Quiz today. |
-| 4 | Footer and legal pages | Entry | [COVERED] | Privacy and Terms are reachable from the persistent footer. |
-| 5 | Quiz rating flow | Personalization | [COVERED] | Clear single-question flow with progress and skip/back actions. |
-| 6 | Preference questions | Personalization | [COVERED] | Structured option cards for player count, duration, complexity, and themes. |
-| 7 | Quiz completion summary | Personalization | [COVERED] | Summary card and recommendation CTA exist before redirect. |
-| 8 | Saved quiz-answer recall | Personalization | [MISSING] | `GET /api/quiz` exists, but `/quiz` does not surface previously saved answers to returning users. |
-| 9 | Personalized recommendations | Personalization | [COVERED] | “For You” tab and profile summary are visible on `/discover`. |
-| 10 | Mood browsing | Discovery | [COVERED] | Browse chips map cleanly to the shared mood model in `src/lib/moods.ts`. |
-| 11 | Text search | Discovery | [COVERED] | Dedicated Search tab with typed query feedback and empty states. |
-| 12 | Numeric browse filters | Discovery | [COVERED] | Players, complexity, and playtime filters are exposed in Browse. |
-| 13 | Category filtering | Discovery | [MISSING] | API accepts `category`, but no category control exists in `src/app/discover/page.tsx`. |
-| 14 | Mechanic filtering | Discovery | [MISSING] | API accepts `mechanic`, but no mechanic control exists in `src/app/discover/page.tsx`. |
-| 15 | Card-level collection actions | Discovery | [COVERED] | Discovery and recommendation cards can add/remove owned/wishlist status. |
-| 16 | Game overview and similar titles | Detail | [COVERED] | Detail page covers metadata, taxonomy, and similar-game shelf. |
-| 17 | Detail-page collection actions | Detail | [COVERED] | Owned/wishlist/log-play actions are prominent beside the box art. |
-| 18 | Price comparison and active deals | Detail | [COVERED] | Retailer snapshots and seeded deals are clearly grouped. |
-| 19 | Deal-alert creation | Detail | [PARTIAL] | Users can set an alert, but the success state is shallow and not hydrated on revisit. |
-| 20 | Deal-alert management | Detail | [MISSING] | `GET` and `DELETE` exist in `/api/price-alerts`, but there is no route or management surface. |
-| 21 | Reviews | Detail | [COVERED] | Read/write reviews are available inline on the game page. |
-| 22 | Play logging (including score) | Detail | [PARTIAL] | The API and log readback support `score`, but the modal only captures date/players/winner/rating/notes. |
-| 23 | Collection shelf management | Collection | [COVERED] | Tabs, sorting, remove, and add-more affordances are present. |
-| 24 | Move wishlist to owned | Collection | [COVERED] | Wishlist cards include a one-click move-to-owned action. |
-| 25 | Collection-side play-log review/delete | Collection | [COVERED] | Logs can be viewed and deleted from `/collection`, albeit behind a toggle. |
-| 26 | Stats dashboard | Insights | [COVERED] | Summary cards, charts, most-played, and recent plays are all surfaced. |
-| 27 | Route-level errors/loading/empty states | System | [COVERED] | Most primary routes provide graceful error/loading/empty-state handling. |
-| 28 | Sitemap / robots / health | System | [SYSTEM] | Operational/SEO routes exist, but `health` is intentionally non-UI. |
+| 1 | Landing hero, nav, and top-games showcase | Marketing | [COVERED] | Strong entry path from `/` into quiz and discovery (`src/app/page.tsx`, `src/components/Navbar.tsx`). |
+| 2 | Taste profile quiz and saved-session resume | Personalization | [PARTIAL] | The flow exists, but quiz fallback values and delayed step transitions need polish (`src/app/quiz/page.tsx`, `src/app/api/quiz/route.ts`, `src/lib/recommendations.ts`). |
+| 3 | Personalized recommendations tab | Discovery | [COVERED] | Recommendation surfacing is present and tied to quiz output (`src/app/discover/page.tsx`, `src/app/api/recommendations/route.ts`). |
+| 4 | Browse filters (mood + structured filters) | Discovery | [PARTIAL] | The UI is rich, but current playtime filtering does not fully match the "Max Playtime" promise (`src/app/discover/page.tsx`, `src/app/api/games/route.ts`). |
+| 5 | Free-text catalog search | Discovery | [COVERED] | Search is exposed directly in the Discover tab and renders into the same card system (`src/app/discover/page.tsx`). |
+| 6 | Game detail, reviews, play logs, and similar games | Engagement | [COVERED] | The detail page exposes the full per-game loop end to end (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/*`). |
+| 7 | Price comparison and alert creation | Commerce | [PARTIAL] | Alerts are exposed on detail pages and on `/alerts`, but editing is still click-first rather than form-first (`src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/alerts/page.tsx`). |
+| 8 | Collection shelf management | Library | [PARTIAL] | Collection tabs, sorting, and mutations exist, but load failures currently degrade into weak recovery states (`src/app/collection/page.tsx`, `src/app/api/collection/route.ts`). |
+| 9 | Recent play history management | Library | [PARTIAL] | Play-log peek exists inside collection, but fetch failures are not currently handled with user-visible recovery (`src/app/collection/page.tsx`, `src/app/api/play-logs/route.ts`). |
+| 10 | Stats dashboard | Insights | [COVERED] | Summary cards, charts, and recent plays are all present (`src/app/stats/page.tsx`, `src/app/stats/_components/*`). |
+| 11 | Privacy and terms | Trust | [PARTIAL] | Legal coverage exists, but privacy copy trails current alert-email behavior (`src/app/privacy/page.tsx`, `src/app/terms/page.tsx`). |
+| 12 | Health check / robots / sitemap | Ops & SEO | [NONE] | Intentional API/metadata-only surfaces; no user-facing UI is needed (`src/app/api/health/route.ts`, `src/app/robots.ts`, `src/app/sitemap.ts`). |
 
-## Phase 3 — UX Quality Assessment
+## Phase 3 — UX Quality Review
 
-**#8 — Saved quiz-answer recall** `[MAJOR]`  
-Criterion: Edge cases / Discoverability  
-Problem: Returning users have durable quiz data in `src/app/api/quiz/route.ts`, but `src/app/quiz/page.tsx` always behaves like a fresh-start flow. There is no way to tell that a saved taste profile exists, no shortcut back to recommendations, and no obvious re-entry path for people returning on a later visit.  
-Location: `/quiz`, `src/app/quiz/page.tsx`, `src/app/api/quiz/route.ts`.
-
-**#13/#14 — Category and mechanic filtering** `[MAJOR]`  
-Criterion: Consistency / Edge cases  
-Problem: Discovery promises rich browsing, and `src/app/api/games/route.ts` already supports `category` and `mechanic`, but `src/app/discover/page.tsx` only surfaces mood plus numeric filters. Users hit a ceiling quickly when a mood chip is too broad, and the API/UI contract is out of sync.  
-Location: `/discover`, `src/app/discover/page.tsx`, `src/app/api/games/route.ts`.
-
-**#19 — Deal-alert creation** `[MAJOR]`  
-Criterion: Feedback  
-Problem: After creating an alert, the detail page only flips to a generic confirmation string inside `src/app/games/[id]/_components/PriceComparison.tsx`. Users cannot see the saved target price/email, cannot tell if an alert already exists when they revisit the same game, and have no edit/remove affordance in context.  
-Location: `/games/[id]`, `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PriceComparison.tsx`.
-
-**#20 — Deal-alert management** `[MAJOR]`  
-Criterion: Discoverability / Accessibility  
-Problem: Deal alerts dead-end after creation. `src/app/api/price-alerts/route.ts` exposes list/delete semantics, but there is no route, nav entry, or collection/stats module where keyboard and touch users can review, update, or remove alerts without drilling back into individual games.  
-Location: missing UI route between `src/components/Navbar.tsx` and `/api/price-alerts`; backend lives in `src/app/api/price-alerts/route.ts`.
-
-**#22 — Play logging (score capture)** `[MAJOR]`  
-Criterion: Consistency / Accessibility  
-Problem: The data model, API validation, list rendering, stats table, and README all acknowledge `score`, but the only authoring surface in `src/app/games/[id]/_components/PlayLogSection.tsx` omits a score input. That makes one tracked field unreachable from the UI and breaks the promise of “log plays with scores and notes.”  
-Location: `/games/[id]`, `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`, `src/app/api/play-logs/route.ts`.
+| Surface | Status | Severity | Findings |
+| --- | --- | --- | --- |
+| Home, nav, and basic wayfinding | [COVERED] | [MINOR] | Core navigation and CTA placement are solid. The only new polish item here is helper-text contrast in shared shell/error surfaces (`src/app/layout.tsx`, `src/app/error.tsx`, `src/app/discover/error.tsx`, `src/app/stats/error.tsx`, `src/app/games/[id]/error.tsx`). |
+| Quiz funnel and persistence | [PARTIAL] | [MAJOR] | Quiz submission still falls back to an obsolete `30-90` duration range that is not present in the current UI option set, and the stepper uses delayed auto-advance timers that are not explicitly cleared before competing navigation changes (`src/app/quiz/page.tsx`, `src/lib/recommendations.ts`). |
+| Discovery browse filters | [PARTIAL] | [MAJOR] | The playtime filter is labeled as a maximum duration, but current logic checks the lower bound of game duration ranges instead of the upper bound, so users can still receive games that run longer than the selected cap (`src/app/discover/page.tsx`, `src/app/api/games/route.ts`). |
+| Collection and play-log management | [PARTIAL] | [MAJOR] | Initial collection loads and the play-log peek currently fail quietly into console-only handling, leaving users with empty-or-quiet states instead of retryable recovery UI (`src/app/collection/page.tsx`). |
+| Price alerts | [PARTIAL] | [MAJOR] | Alert creation/editing is exposed in the right places, but the current inputs are still optimized for click submission instead of semantic form submission, especially on the game-detail panel (`src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/alerts/page.tsx`). |
+| Stats and deeper engagement surfaces | [COVERED] | [MINOR] | No new structural gaps surfaced in stats, reviews, or play-log display. The remaining quality work is mostly shared contrast/supporting-copy polish rather than missing capability (`src/app/stats/page.tsx`, `src/app/stats/_components/*`, `src/app/games/[id]/_components/*`). |
+| Privacy / trust copy | [PARTIAL] | [MINOR] | The privacy page still reads like the app never stores contact info, even though price alerts allow optional email capture and management (`src/app/privacy/page.tsx`, `src/app/api/price-alerts/route.ts`). |
 
 ## Phase 4 — Remediation Plan
 
-**Remediation #1** `[S]`  
-Description: Add a dedicated alert-management route that lists active alerts, supports inline editing/removal, and gives the feature a persistent navigation entry so created alerts are not stranded.  
-Target component/route: `src/app/alerts/page.tsx`, `src/app/alerts/layout.tsx`, `src/components/Navbar.tsx`.  
-UI pattern: management list with editable cards, empty state, and primary-nav destination.
+| ID | Remediation | Scope | Effort |
+| --- | --- | --- | --- |
+| R1 | Replace stale quiz duration fallbacks with a valid current option and clear pending auto-advance timers before competing step changes. | `src/app/quiz/page.tsx`, `src/lib/recommendations.ts` | S |
+| R2 | Make playtime filtering honor the user-visible max-duration promise across browse filters and mood filtering. | `src/app/discover/page.tsx`, `src/app/api/games/route.ts` | S |
+| R3 | Add explicit user-visible error + retry handling for collection and collection-side play-log loads. | `src/app/collection/page.tsx` | M |
+| R4 | Convert price-alert editing surfaces to semantic forms with keyboard-friendly submission and explicit field labeling. | `src/app/games/[id]/_components/PriceComparison.tsx`, `src/app/alerts/page.tsx` | S |
+| R5 | Raise the contrast of helper text in shared shell/error states and refresh privacy copy to match optional alert-email storage. | `src/app/layout.tsx`, `src/app/error.tsx`, `src/app/discover/error.tsx`, `src/app/stats/error.tsx`, `src/app/games/[id]/error.tsx`, `src/app/privacy/page.tsx` | XS |
 
-**Remediation #2** `[S]`  
-Description: Hydrate existing alert state on the game-detail page, and replace the current one-line confirmation with a status card that shows target price/email plus update/remove actions.  
-Target component/route: `src/app/api/games/[id]/route.ts`, `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PriceComparison.tsx`, `src/types/index.ts`.  
-UI pattern: in-context status card with inline edit form and destructive secondary action.
-
-**Remediation #3** `[S]`  
-Description: Expose category and mechanic controls in Browse, then add active-filter chips and a clear-all affordance so users can understand and unwind narrow-result states.  
-Target component/route: `src/app/discover/page.tsx`.  
-UI pattern: labeled filter selects plus removable active-filter summary chips.
-
-**Remediation #4** `[S]`  
-Description: Surface saved quiz answers before the first quiz step with a returning-user summary card and branching actions to resume/update answers or jump straight back to recommendations.  
-Target component/route: `src/app/quiz/page.tsx`, new quiz-side entry component under `src/app/quiz/_components/`.  
-UI pattern: returning-user summary card with primary/secondary CTAs.
-
-**Remediation #5** `[XS]`  
-Description: Add an optional score field to the play-log modal, wire it through page state and POST payloads, and reset it after successful submission.  
-Target component/route: `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`.  
-UI pattern: optional numeric form control inside the existing modal.
+No other new actionable items surfaced in this pass beyond the five remediations above.
 
 ## Phase 5 — Priority Stack Rank
 
-### Quick Wins
+1. **R2 — Fix max-playtime semantics in Discover**: directly impacts recommendation trust and browse correctness.
+2. **R1 — Align quiz defaults and step timing**: prevents incorrect saved preferences and flaky progression feel in the onboarding funnel.
+3. **R3 — Add collection/play-log recovery UI**: avoids silent failure modes in one of the highest-frequency return surfaces.
+4. **R4 — Make alert forms semantic and keyboard-friendly**: improves completion quality for a revenue-adjacent flow with low implementation cost.
+5. **R5 — Refresh trust copy + helper contrast**: small polish, but it improves clarity and perceived product quality immediately.
 
-| Rank | Remediation | Severity | UI Status | Effort | Why now |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Remediation #5 — Add play-log score input | [MAJOR] | [PARTIAL] | [XS] | Unblocks a promised field already stored, validated, and displayed elsewhere. |
-| 2 | Remediation #2 — Hydrate/edit/remove deal alerts in-context | [MAJOR] | [PARTIAL] | [S] | Fixes the shallow success state on a monetizable flow without introducing a new data model. |
-| 3 | Remediation #1 — Add alert-management route + nav | [MAJOR] | [MISSING] | [S] | Turns an orphaned backend capability into a usable lifecycle. |
-| 4 | Remediation #4 — Surface saved quiz answers on re-entry | [MAJOR] | [MISSING] | [S] | Gives returning users a visible way back into personalization without retaking the quiz blind. |
-| 5 | Remediation #3 — Add category/mechanic filters + clear feedback | [MAJOR] | [MISSING] | [S] | Aligns discovery UI with the already-supported API and improves narrow-search recovery. |
+### Quick Wins — Top 5
+1. Change stale quiz duration fallback to a current range.
+2. Swap playtime filtering to use the game range upper bound.
+3. Add retry states to collection and collection-side play logs.
+4. Wrap price-alert editors in real forms.
+5. Tighten privacy/footer/error helper copy and contrast.
 
-### Full Stack Rank
+## Implementation Status
 
-| Rank | Remediation | Impact | Severity | UI Status | Effort |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Remediation #1 — Add alert-management route + nav | High | [MAJOR] | [MISSING] | [S] |
-| 2 | Remediation #4 — Surface saved quiz answers on re-entry | High | [MAJOR] | [MISSING] | [S] |
-| 3 | Remediation #3 — Add category/mechanic filters + clear feedback | High | [MAJOR] | [MISSING] | [S] |
-| 4 | Remediation #2 — Hydrate/edit/remove deal alerts in-context | Medium-High | [MAJOR] | [PARTIAL] | [S] |
-| 5 | Remediation #5 — Add play-log score input | Medium | [MAJOR] | [PARTIAL] | [XS] |
-
-## Phase B — Implementation Status
-
-### Implemented
-
-- **Remediation #1** — Added a dedicated alert-management route and navigation entry (`src/app/alerts/layout.tsx`, `src/app/alerts/page.tsx`, `src/components/Navbar.tsx`).
-- **Remediation #2** — Hydrated active alert state on the game-detail page and added update/remove/manage controls (`src/app/api/games/[id]/route.ts`, `src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PriceComparison.tsx`, `src/types/index.ts`).
-- **Remediation #3** — Added category/mechanic browse filters, active-filter chips, and clear-all feedback on `/discover` (`src/app/discover/page.tsx`).
-- **Remediation #4** — Added a returning-user quiz entry card backed by `GET /api/quiz` (`src/app/quiz/page.tsx`, `src/app/quiz/_components/SavedQuizEntryCard.tsx`).
-- **Remediation #5** — Added score capture to the play-log modal and POST payload (`src/app/games/[id]/page.tsx`, `src/app/games/[id]/_components/PlayLogSection.tsx`).
-- **Validation-only fixes** — Ignored generated Docusaurus build artifacts in the root ESLint config and updated the documentation homepage to satisfy strict CSS-module typing (`eslint.config.mjs`, `website/src/pages/index.tsx`).
-
-### Deferred
-
-- None.
-
-### Validation
-
-- `npm run check` ✅
-- `npm run build` ✅
-- Runtime smoke tests ✅ (`/alerts`, `/discover`, `/games/1`, `/api/price-alerts`, `/api/quiz` via `npm run start -- --port 3210`)
-
-## Phase C — Commit Log
-
-Recorded in the final delivery summary.
+| ID | Status | Notes |
+| --- | --- | --- |
+| R1 | Pending | Planned for Phase B. |
+| R2 | Pending | Planned for Phase B. |
+| R3 | Pending | Planned for Phase B. |
+| R4 | Pending | Planned for Phase B. |
+| R5 | Pending | Planned for Phase B. |
