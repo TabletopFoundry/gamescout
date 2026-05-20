@@ -20,11 +20,13 @@ export default function CollectionPage() {
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
   const [removing, setRemoving] = useState<Record<number, boolean>>({});
   const [mutationError, setMutationError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Play log state
   const [playLogs, setPlayLogs] = useState<PlayLog[]>([]);
   const [playLogsLoading, setPlayLogsLoading] = useState(false);
   const [playLogsLoaded, setPlayLogsLoaded] = useState(false);
+  const [playLogsError, setPlayLogsError] = useState<string | null>(null);
   const [showLogs, setShowLogs] = useState(false);
 
   // Confirmation dialog state
@@ -50,14 +52,21 @@ export default function CollectionPage() {
 
   const loadCollection = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await fetch("/api/collection", { signal });
-      if (!res.ok) throw new Error("Failed to load collection");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Failed to load collection"
+        );
+      }
       setItems(data.items || []);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      console.error("Failed to load collection");
+      setLoadError(
+        e instanceof Error ? e.message : "Failed to load collection. Please try again."
+      );
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
@@ -81,15 +90,22 @@ export default function CollectionPage() {
     playLogsControllerRef.current = controller;
 
     setPlayLogsLoading(true);
+    setPlayLogsError(null);
     try {
       const res = await fetch("/api/play-logs", { signal: controller.signal });
-      if (!res.ok) throw new Error("Failed to load play logs");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Failed to load play logs"
+        );
+      }
       setPlayLogs(data.logs || []);
       setPlayLogsLoaded(true);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      console.error("Failed to load play logs");
+      setPlayLogsError(
+        e instanceof Error ? e.message : "Failed to load play logs. Please try again."
+      );
     } finally {
       if (!controller.signal.aborted) setPlayLogsLoading(false);
     }
@@ -210,6 +226,19 @@ export default function CollectionPage() {
           {mutationError}
         </div>
       )}
+      {loadError && !loading && items.length > 0 && (
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-red-800 bg-red-900/20 p-4 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <span>{loadError}</span>
+          <button
+            onClick={() => {
+              void loadCollection();
+            }}
+            className="rounded-lg bg-zinc-800 px-3 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
+          >
+            Retry collection
+          </button>
+        </div>
+      )}
 
       {/* Play Logs Section */}
       {showLogs && (
@@ -220,6 +249,18 @@ export default function CollectionPage() {
           {playLogsLoading ? (
             <div className="text-zinc-400 text-sm animate-pulse" role="status" aria-live="polite">
               Loading...
+            </div>
+          ) : playLogsError ? (
+            <div className="rounded-xl border border-red-800 bg-red-900/20 p-4 text-sm text-red-300" role="alert">
+              <p>{playLogsError}</p>
+              <button
+                onClick={() => {
+                  void loadPlayLogs();
+                }}
+                className="mt-3 rounded-lg bg-zinc-800 px-3 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
+              >
+                Retry play logs
+              </button>
             </div>
           ) : playLogs.length > 0 ? (
             <div className="space-y-3">
@@ -284,7 +325,7 @@ export default function CollectionPage() {
                   </div>
                   <button
                     onClick={() => setConfirmDeleteLog({ id: log.id, gameName: log.game_name })}
-                    className="text-xs text-zinc-600 hover:text-red-400 transition-colors shrink-0"
+                    className="text-xs text-zinc-500 hover:text-red-400 transition-colors shrink-0"
                     aria-label={`Delete play log for ${log.game_name}`}
                   >
                     ✕
@@ -367,39 +408,51 @@ export default function CollectionPage() {
 
       {/* Grid */}
       <div role="tabpanel" id="tabpanel-collection" aria-labelledby={`tab-${tab}`}>
-      {loading ? (
-        <GridSkeleton count={8} />
-      ) : sortedItems.length === 0 ? (
-        <EmptyState
-          icon={tab === "owned" ? "📚" : "♡"}
-          title={
-            tab === "owned"
-              ? "Your collection is empty"
-              : "Your wishlist is empty"
-          }
-          description={
-            tab === "owned"
-              ? "Start adding games you own to track your collection."
-              : "Save games you want to play next."
-          }
-          action={{ label: "Discover Games", href: "/discover" }}
-        />
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-          {sortedItems.map(({ game, status, addedAt }) => (
-            <GameCard
-              key={game.id}
-              game={game}
-              size="sm"
-              collectionStatus={status}
-              addedAt={addedAt}
-              onRemove={(id) => setConfirmRemove({ gameId: id, gameName: game.name })}
-              onMoveToOwned={status === "wishlist" ? () => moveToOwned(game.id) : undefined}
-              removing={removing[game.id]}
-            />
-          ))}
-        </div>
-      )}
+        {loading ? (
+          <GridSkeleton count={8} />
+        ) : loadError && items.length === 0 ? (
+          <div className="rounded-2xl border border-red-800 bg-red-900/20 p-6 text-center" role="alert">
+            <p className="text-red-300">{loadError}</p>
+            <button
+              onClick={() => {
+                void loadCollection();
+              }}
+              className="mt-4 rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-black transition-colors hover:bg-emerald-400"
+            >
+              Try again
+            </button>
+          </div>
+        ) : sortedItems.length === 0 ? (
+          <EmptyState
+            icon={tab === "owned" ? "📚" : "♡"}
+            title={
+              tab === "owned"
+                ? "Your collection is empty"
+                : "Your wishlist is empty"
+            }
+            description={
+              tab === "owned"
+                ? "Start adding games you own to track your collection."
+                : "Save games you want to play next."
+            }
+            action={{ label: "Discover Games", href: "/discover" }}
+          />
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {sortedItems.map(({ game, status, addedAt }) => (
+              <GameCard
+                key={game.id}
+                game={game}
+                size="sm"
+                collectionStatus={status}
+                addedAt={addedAt}
+                onRemove={(id) => setConfirmRemove({ gameId: id, gameName: game.name })}
+                onMoveToOwned={status === "wishlist" ? () => moveToOwned(game.id) : undefined}
+                removing={removing[game.id]}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <ConfirmDialog
